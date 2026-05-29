@@ -32,10 +32,9 @@ export async function GET() {
 }
 
 export async function POST() {
-  const demoPath = join(process.cwd(), "public", "demo", "demo.mp4")
-  if (existsSync(demoPath)) {
-    return NextResponse.json({ url: "/demo/demo.mp4" })
-  }
+  const demoDir = join(process.cwd(), "public", "demo")
+  const demoPath = join(demoDir, "demo.mp4")
+  mkdirSync(demoDir, { recursive: true })
 
   const ff = findFfmpeg()
   if (!ff) {
@@ -43,11 +42,10 @@ export async function POST() {
   }
 
   try {
-    mkdirSync(join(process.cwd(), "public", "demo"), { recursive: true })
     execSync(
       `"${ff}" -f lavfi -i "color=c=0x0a0a0f:s=854x480:d=6:r=15" ` +
       `-f lavfi -i "anullsrc=r=44100:cl=stereo" ` +
-      `-c:v libx264 -preset ultrafast -crf 32 -c:a aac -b:a 64k -shortest -pix_fmt yuv420p ` +
+      `-c:v libx264 -preset ultrafast -crf 28 -c:a aac -b:a 64k -shortest -pix_fmt yuv420p ` +
       `-y "${demoPath}"`,
       { stdio: "pipe", timeout: 30000 }
     )

@@ -483,6 +483,35 @@ export default function FactoryPage() {
               )}
             </AnimatePresence>
 
+            {story && (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-6">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Film className="w-3.5 h-3.5 text-neon" />
+                  Scene Breakdown
+                  <span className="text-xs text-muted font-normal">({story.scenes.length} scenes)</span>
+                </h3>
+                <div className="space-y-2 max-h-80 overflow-y-auto">
+                  {story.scenes.slice(0, 20).map((scene, i) => (
+                    <div key={i} className="p-3 rounded-xl bg-surface-lighter border border-border">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-bold text-neon">Scene {scene.number || i + 1}</span>
+                        <span className="text-[10px] text-muted">{scene.duration || "–"}s</span>
+                      </div>
+                      <p className="text-xs text-foreground/80 line-clamp-2">{scene.script || "–"}</p>
+                      {scene.visualPrompt && (
+                        <p className="text-[10px] text-muted mt-1 line-clamp-1">
+                          <span className="text-neon-purple">🎨</span> {scene.visualPrompt}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                  {story.scenes.length > 20 && (
+                    <div className="text-center text-[10px] text-muted">+{story.scenes.length - 20} more scenes</div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-foreground">Preview</h3>
