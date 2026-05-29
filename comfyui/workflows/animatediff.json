@@ -1,0 +1,121 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.8,
+      "model": ["13", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    },
+    "_meta": { "title": "KSampler (AnimateDiff)" }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    },
+    "_meta": { "title": "Load Checkpoint" }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 768,
+      "batch_size": 16
+    },
+    "_meta": { "title": "Empty Latent (16 frames)" }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "cinematic video, smooth motion, high quality, detailed",
+      "clip": ["4", 1]
+    },
+    "_meta": { "title": "Motion Prompt" }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "blurry, low quality, distorted, flickering, inconsistent, bad transition",
+      "clip": ["4", 1]
+    },
+    "_meta": { "title": "Negative Prompt" }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["3", 0],
+      "vae": ["4", 2]
+    },
+    "_meta": { "title": "VAE Decode" }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "openmovie_video_frames",
+      "images": ["8", 0]
+    },
+    "_meta": { "title": "Save Frames" }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "scene_input.png"
+    },
+    "_meta": { "title": "Load Input Image" }
+  },
+  "11": {
+    "class_type": "AnimateDiffLoaderV1",
+    "inputs": {
+      "model_name": "mm_sd_v15_v2.ckpt",
+      "motion_scale": 1.0,
+      "unlimited_area_hack": false,
+      "beta_schedule": "sqrt_linear (AnimateDiff)"
+    },
+    "_meta": { "title": "AnimateDiff Loader" }
+  },
+  "12": {
+    "class_type": "IPAdapterApply",
+    "inputs": {
+      "ip_adapter": ["14", 0],
+      "clip_vision": ["15", 0],
+      "image": ["10", 0],
+      "model": ["4", 0],
+      "weight": 0.7,
+      "noise": 0.1,
+      "weight_type": "linear",
+      "start_at": 0.0,
+      "end_at": 0.5
+    },
+    "_meta": { "title": "IP-Adapter (Image Consistency)" }
+  },
+  "13": {
+    "class_type": "ModelMergeSimple",
+    "inputs": {
+      "model1": ["12", 0],
+      "model2": ["11", 0],
+      "ratio": 0.6
+    },
+    "_meta": { "title": "Merge Base + AnimateDiff" }
+  },
+  "14": {
+    "class_type": "IPAdapterModelLoader",
+    "inputs": {
+      "ip_adapter_name": "ip-adapter-faceid-plusv2_sdxl.bin"
+    },
+    "_meta": { "title": "IP-Adapter Model" }
+  },
+  "15": {
+    "class_type": "CLIPVisionLoader",
+    "inputs": {
+      "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+    },
+    "_meta": { "title": "CLIP Vision" }
+  }
+}
